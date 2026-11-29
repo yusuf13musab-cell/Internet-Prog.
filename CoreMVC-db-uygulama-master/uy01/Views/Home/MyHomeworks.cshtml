@@ -1,0 +1,209 @@
+@model List<uy01.ViewModels.HomeworkAssignmentListItem>
+@using uy01.Models
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Ödevlerim";
+    var lessons = ViewBag.Lessons as List<Lesson> ?? new List<Lesson>();
+    int? selectedLesson = ViewBag.SelectedLessonId;
+    string? selectedStatus = ViewBag.SelectedStatus;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="font-weight-bold text-gray-800 mb-0">
+            <i class="fas fa-tasks text-primary mr-2"></i>Bana Tanımlanan Ödevler
+        </h2>
+        <small class="text-muted">Yönetici tarafından sınıfınıza veya şahsınıza tanımlanan ödevleri buradan teslim edebilirsiniz.</small>
+    </div>
+    <a asp-action="MySubmissions" class="btn btn-outline-primary btn-sm mt-2 mt-md-0">
+        <i class="fas fa-file-alt mr-1"></i> Teslim Geçmişim
+    </a>
+</div>
+
+<form method="get" class="card shadow-sm mb-4">
+    <div class="card-body py-3">
+        <div class="form-row align-items-end">
+            <div class="col-md-5 mb-2 mb-md-0">
+                <label class="small font-weight-bold">Ders Filtrele</label>
+                <select name="lessonId" class="form-control form-control-sm">
+                    <option value="">Tüm Dersler</option>
+                    @foreach (var l in lessons)
+                    {
+                        <option value="@l.Id" selected="@(selectedLesson == l.Id)">@l.Code - @l.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 mb-2 mb-md-0">
+                <label class="small font-weight-bold">Durum</label>
+                <select name="status" class="form-control form-control-sm">
+                    <option value="" selected="@(string.IsNullOrEmpty(selectedStatus))">Tümü</option>
+                    <option value="pending" selected="@(selectedStatus == "pending")">Bekleyenler</option>
+                    <option value="completed" selected="@(selectedStatus == "completed")">Teslim Edilenler</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary btn-sm btn-block">
+                    <i class="fas fa-filter mr-1"></i> Filtrele
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info shadow-sm">
+        <i class="fas fa-info-circle mr-1"></i> Size tanımlanmış ödev bulunmuyor.
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            var isOverdue = !item.IsCompleted && item.DueDate.Date < DateTime.Today;
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100 @(isOverdue ? "border-left-danger" : item.IsCompleted ? "border-left-success" : "border-left-primary")">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="badge badge-primary">@item.LessonCode - @item.LessonName</span>
+                                <span class="badge badge-light border">@item.ClassroomName</span>
+                            </div>
+                            @if (item.SubmissionStatus == 1)
+                            {
+                                <span class="badge badge-success">Onaylandı</span>
+                            }
+                            else if (item.SubmissionStatus == 2)
+                            {
+                                <span class="badge badge-danger">Reddedildi</span>
+                            }
+                            else if (item.IsCompleted)
+                            {
+                                <span class="badge badge-info">Teslim Edildi</span>
+                            }
+                            else if (isOverdue)
+                            {
+                                <span class="badge badge-danger">Süresi Geçti</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-warning">Bekliyor</span>
+                            }
+                        </div>
+
+                        <h5 class="font-weight-bold text-gray-800">@item.HomeworkTitle</h5>
+                        <p class="small text-muted flex-grow-1">@(string.IsNullOrWhiteSpace(item.Note) ? "Açıklama girilmemiş." : item.Note)</p>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <small class="text-muted">
+                                <i class="far fa-calendar-alt mr-1"></i>
+                                Son Tarih: <strong class="@(isOverdue ? "text-danger" : "")">@item.DueDate.ToString("dd.MM.yyyy")</strong>
+                            </small>
+                            <div>
+                                @if (!string.IsNullOrEmpty(item.SubmissionFileUrl))
+                                {
+                                    <a href="~/submissions/@item.SubmissionFileUrl" target="_blank" class="btn btn-sm btn-outline-info mr-1">
+                                        <i class="fas fa-download"></i> Dosyam
+                                    </a>
+                                }
+                                <button type="button"
+                                        class="btn btn-sm @(item.IsCompleted ? "btn-outline-primary" : "btn-primary") btn-open-submit"
+                                        data-hwid="@item.HomeworkId"
+                                        data-lesson="@item.LessonName"
+                                        data-title="@item.HomeworkTitle">
+                                    <i class="fas fa-upload mr-1"></i> @(item.IsCompleted ? "Yeniden Yükle" : "Ödev Teslim Et")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Ödev Teslim Modal -->
+<div class="modal fade" id="submitModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-upload mr-2"></i>Ödev Teslim Et</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <form id="formStudentSubmit" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div id="submitAlert" class="alert d-none"></div>
+                    <input type="hidden" id="subHomeworkId" name="HomeworkId" />
+                    <input type="hidden" id="subLessonName" name="LessonName" />
+                    <input type="hidden" id="subHomeworkTitle" name="HomeworkTitle" />
+
+                    <div class="mb-3">
+                        <div class="small text-muted">Ders / Ödev</div>
+                        <div class="font-weight-bold text-primary" id="lblSubmitInfo"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-bold">Ödev Dosyası (PDF, ZIP, DOCX vb.)</label>
+                        <input type="file" name="File" id="subFile" class="form-control-file" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-bold">Notunuz <small class="text-muted">(Opsiyonel)</small></label>
+                        <textarea name="Note" id="subNote" class="form-control" rows="3" placeholder="Öğretmen/Yönetici için not ekleyebilirsiniz..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitHw">
+                        <i class="fas fa-paper-plane mr-1"></i> Gönder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(".btn-open-submit").on("click", function () {
+            $("#subHomeworkId").val($(this).data("hwid"));
+            $("#subLessonName").val($(this).data("lesson"));
+            $("#subHomeworkTitle").val($(this).data("title"));
+            $("#lblSubmitInfo").text($(this).data("lesson") + " - " + $(this).data("title"));
+            $("#submitAlert").addClass("d-none");
+            $("#subFile").val("");
+            $("#subNote").val("");
+            $("#submitModal").modal("show");
+        });
+
+        $("#formStudentSubmit").on("submit", function (e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            $("#btnSubmitHw").prop("disabled", true);
+
+            $.ajax({
+                url: "/Submission/Add",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    $("#btnSubmitHw").prop("disabled", false);
+                    $("#submitAlert")
+                        .removeClass("d-none alert-success alert-danger")
+                        .addClass(res.status ? "alert-success" : "alert-danger")
+                        .text(res.message);
+
+                    if (res.status) {
+                        setTimeout(() => location.reload(), 900);
+                    }
+                },
+                error: function () {
+                    $("#btnSubmitHw").prop("disabled", false);
+                    $("#submitAlert").removeClass("d-none").addClass("alert-danger").text("Bir hata oluştu.");
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,49 @@
+@model List<uy01.ViewModels.RoleModel>
+@{
+    ViewData["Title"] = "Rol Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 text-gray-800 mb-0"><i class="fas fa-user-shield text-primary mr-2"></i>Rol (Yetki) Yönetimi</h1>
+    <a asp-action="Add" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus mr-1"></i> Yeni Rol Ekle
+    </a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Rol Adı</th>
+                        <th>Açıklama</th>
+                        <th>Kullanıcı Sayısı</th>
+                        <th style="width: 180px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var role in Model)
+                    {
+                        <tr>
+                            <td class="font-weight-bold">
+                                <span class="badge @(role.Name == "Admin" ? "badge-danger" : "badge-info") px-2 py-1">@role.Name</span>
+                            </td>
+                            <td>@(role.Description ?? "-")</td>
+                            <td><span class="badge badge-secondary">@role.UserCount Kullanıcı</span></td>
+                            <td>
+                                <a asp-action="Update" asp-route-id="@role.Id" class="btn btn-warning btn-sm">Düzenle</a>
+                                @if (role.Name != "Admin" && role.Name != "Ogrenci")
+                                {
+                                    <form asp-action="Delete" asp-route-id="@role.Id" method="post" class="d-inline" onsubmit="return confirm('Bu rolü silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

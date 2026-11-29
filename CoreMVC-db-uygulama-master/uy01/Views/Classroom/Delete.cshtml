@@ -1,0 +1,19 @@
+@model uy01.ViewModels.ClassroomModel
+@{
+    ViewData["Title"] = "Sınıf Sil";
+}
+
+<h1 class="h3 mb-3 text-gray-800">Sınıf Sil</h1>
+
+<div class="card shadow col-md-6 p-0">
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <strong>@Model.Name</strong> sınıfını silmek istediğinize emin misiniz? Bu sınıftaki öğrencilerin sınıf bilgisi boş olarak güncellenecektir.
+        </div>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>

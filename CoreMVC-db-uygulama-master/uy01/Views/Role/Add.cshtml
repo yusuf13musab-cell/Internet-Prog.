@@ -1,0 +1,29 @@
+@model uy01.ViewModels.RoleModel
+@{
+    ViewData["Title"] = "Yeni Rol Ekle";
+}
+
+<h1 class="h3 mb-3 text-gray-800">Yeni Rol Ekle</h1>
+
+<div class="card shadow col-md-6 p-0">
+    <div class="card-body">
+        <form asp-action="Add" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div class="form-group">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" class="form-control" placeholder="Örn: Ogretmen, Asistan" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Geri</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

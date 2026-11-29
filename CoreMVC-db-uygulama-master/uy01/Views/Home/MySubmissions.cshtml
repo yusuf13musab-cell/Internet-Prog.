@@ -1,0 +1,79 @@
+@model List<uy01.Models.Submission>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Teslimlerim";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="font-weight-bold text-gray-800 mb-0">
+        <i class="fas fa-file-upload text-primary mr-2"></i>Ödev Teslimlerim
+    </h2>
+    <a asp-action="MyHomeworks" class="btn btn-primary btn-sm">
+        <i class="fas fa-tasks mr-1"></i> Ödevlerime Git
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Ders</th>
+                        <th>Ödev</th>
+                        <th>Not</th>
+                        <th>Dosya</th>
+                        <th>Teslim Tarihi</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Henüz ödev teslimi yapmadınız.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="font-weight-bold text-primary">@item.LessonName</td>
+                                <td>@item.HomeworkTitle</td>
+                                <td class="small">@(string.IsNullOrWhiteSpace(item.Note) ? "-" : item.Note)</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.FileUrl))
+                                    {
+                                        <a href="~/submissions/@item.FileUrl" target="_blank" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-download mr-1"></i> İndir
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                                <td class="small">@item.SubmittedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    @if (item.Status == 1)
+                                    {
+                                        <span class="badge badge-success">Onaylandı</span>
+                                    }
+                                    else if (item.Status == 2)
+                                    {
+                                        <span class="badge badge-danger">Reddedildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warning">İncelemede</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>@ViewData["Title"] - Ödev Dağıtım Portalı</title>
+
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fc;
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        main {
+            flex: 1;
+        }
+        .portal-navbar {
+            background: linear-gradient(90deg, #4e73df 0%, #224abe 100%);
+        }
+        .portal-navbar .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 600;
+        }
+        .portal-navbar .nav-link:hover {
+            color: #ffffff !important;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 60%, #1cc88a 100%);
+            color: #fff;
+            border-radius: 1rem;
+        }
+        .feature-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0.5rem 1.5rem rgba(58, 59, 69, 0.15) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark portal-navbar shadow-sm">
+        <div class="container">
+            <a class="navbar-brand font-weight-bold d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                <i class="fas fa-graduation-cap fa-lg mr-2"></i>
+                <span>Ödev Dağıtım Portalı</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#portalNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="portalNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">
+                            <i class="fas fa-home mr-1"></i> Ana Sayfa
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Lessons">
+                            <i class="fas fa-book mr-1"></i> Dersler
+                        </a>
+                    </li>
+                    @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="MyHomeworks">
+                                <i class="fas fa-tasks mr-1"></i> Ödevlerim
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="MySubmissions">
+                                <i class="fas fa-file-upload mr-1"></i> Teslimlerim
+                            </a>
+                        </li>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-warning" asp-controller="Admin" asp-action="Index">
+                                <i class="fas fa-shield-alt mr-1"></i> Yönetim Paneli
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <ul class="navbar-nav ml-auto align-items-lg-center">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="frontUserDrop" data-toggle="dropdown">
+                                <img src="~/userPhotos/@(User.FindFirst("PhotoUrl")?.Value ?? "no-img.png")"
+                                     class="rounded-circle mr-2" style="width:32px;height:32px;object-fit:cover;border:2px solid rgba(255,255,255,0.7);" />
+                                <span>@(User.FindFirst("FullName")?.Value ?? User.Identity.Name)</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow">
+                                <a class="dropdown-item" asp-controller="Home" asp-action="Profile">
+                                    <i class="fas fa-user mr-2 text-gray-500"></i> Profilim
+                                </a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a class="dropdown-item" asp-controller="Admin" asp-action="Index">
+                                        <i class="fas fa-tachometer-alt mr-2 text-primary"></i> Yönetim Paneli
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a class="dropdown-item" asp-controller="Home" asp-action="MyHomeworks">
+                                        <i class="fas fa-tasks mr-2 text-primary"></i> Ödevlerim
+                                    </a>
+                                }
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" asp-controller="Home" asp-action="Logout">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Çıkış Yap
+                                </a>
+                            </div>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item mr-2">
+                            <a class="btn btn-outline-light btn-sm px-3" asp-controller="Home" asp-action="Login">
+                                <i class="fas fa-sign-in-alt mr-1"></i> Giriş Yap
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-light btn-sm text-primary font-weight-bold px-3" asp-controller="Home" asp-action="Register">
+                                <i class="fas fa-user-plus mr-1"></i> Kayıt Ol
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-4">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="bg-white border-top py-3 mt-auto">
+        <div class="container text-center text-muted small">
+            &copy; 2026 Ödev Dağıtım Portalı &mdash; ASP.NET Core MVC, Identity, SignalR &amp; Repository Pattern
+        </div>
+    </footer>
+
+    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>
+    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    @await Component.InvokeAsync("Notyf")
+</body>
+</html>

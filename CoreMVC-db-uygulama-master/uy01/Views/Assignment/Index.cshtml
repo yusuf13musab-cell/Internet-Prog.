@@ -1,0 +1,526 @@
+@using uy01.Models
+@{
+    ViewData["Title"] = "Ödev Dağıtım Paneli";
+    var classrooms = ViewBag.Classrooms as List<Classroom> ?? new List<Classroom>();
+    var lessons = ViewBag.Lessons as List<Lesson> ?? new List<Lesson>();
+    var homeworks = ViewBag.Homeworks as List<Homework> ?? new List<Homework>();
+    var students = ViewBag.Students as List<AppUser> ?? new List<AppUser>();
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="h3 mb-1 text-gray-800">
+            <i class="fas fa-paper-plane text-primary mr-2"></i>Ödev Dağıtım &amp; Atama Paneli
+        </h1>
+        <p class="text-muted small mb-0">Sınıf bazlı toplu veya öğrenci bazlı bireysel ödev tanımlayın ve teslim durumlarını anlık takip edin.</p>
+    </div>
+    <div>
+        <a asp-controller="Classroom" asp-action="Index" class="btn btn-outline-primary btn-sm mr-1">
+            <i class="fas fa-chalkboard mr-1"></i> Sınıfları Yönet
+        </a>
+        <a asp-controller="Homework" asp-action="Add" class="btn btn-success btn-sm">
+            <i class="fas fa-plus mr-1"></i> Yeni Ödev Oluştur
+        </a>
+    </div>
+</div>
+
+<!-- Özet Kartlar -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-2">
+        <div class="card border-left-primary shadow-sm py-2">
+            <div class="card-body py-2">
+                <div class="text-xs font-weight-bold text-primary text-uppercase">Toplam Atama</div>
+                <div class="h4 mb-0 font-weight-bold text-gray-800" id="cardTotal">@ViewBag.TotalAssignments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card border-left-success shadow-sm py-2">
+            <div class="card-body py-2">
+                <div class="text-xs font-weight-bold text-success text-uppercase">Teslim Edilen</div>
+                <div class="h4 mb-0 font-weight-bold text-gray-800" id="cardCompleted">@ViewBag.CompletedAssignments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card border-left-warning shadow-sm py-2">
+            <div class="card-body py-2">
+                <div class="text-xs font-weight-bold text-warning text-uppercase">Bekleyen</div>
+                <div class="h4 mb-0 font-weight-bold text-gray-800" id="cardPending">@ViewBag.PendingAssignments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card border-left-info shadow-sm py-2">
+            <div class="card-body py-2">
+                <div class="text-xs font-weight-bold text-info text-uppercase">Aktif Sınıf</div>
+                <div class="h4 mb-0 font-weight-bold text-gray-800">@ViewBag.ClassroomCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ödev Tanımlama Sekmeleri -->
+<div class="card shadow mb-4">
+    <div class="card-header py-2">
+        <ul class="nav nav-tabs card-header-tabs" id="assignTabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active font-weight-bold" id="tab-class" data-toggle="tab" href="#paneClass" role="tab">
+                    <i class="fas fa-chalkboard-teacher mr-1"></i> Sınıfa Toplu Ödev Tanımla
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link font-weight-bold" id="tab-student" data-toggle="tab" href="#paneStudent" role="tab">
+                    <i class="fas fa-user-check mr-1"></i> Kişiye (Öğrenciye) Özel Ödev Tanımla
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card-body">
+        <div id="assignAlert" class="alert d-none"></div>
+
+        <div class="tab-content">
+            <!-- Sınıfa Toplu Atama -->
+            <div class="tab-pane fade show active" id="paneClass" role="tabpanel">
+                <form id="formAssignClass">
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label class="font-weight-bold">1. Sınıf Seçiniz</label>
+                            <select id="clsClassroomId" name="ClassroomId" class="form-control" required>
+                                <option value="">-- Sınıf Seçiniz --</option>
+                                @foreach (var c in classrooms)
+                                {
+                                    <option value="@c.Id">@c.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group col-md-4">
+                            <label class="font-weight-bold">2. Ders Seçiniz</label>
+                            <select id="clsLessonId" name="LessonId" class="form-control" required>
+                                <option value="">-- Ders Seçiniz --</option>
+                                @foreach (var l in lessons)
+                                {
+                                    <option value="@l.Id">@l.Code - @l.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group col-md-4">
+                            <label class="font-weight-bold">3. Ödev Seçiniz</label>
+                            <select id="clsHomeworkId" name="HomeworkId" class="form-control" required>
+                                <option value="">Önce Ders Seçiniz</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label>Özel Son Teslim Tarihi <small class="text-muted">(Boş bırakılırsa ödev tarihi kullanılır)</small></label>
+                            <input type="date" id="clsDueDate" name="CustomDueDate" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-8">
+                            <label>Yönetici Notu / Açıklama <small class="text-muted">(Opsiyonel)</small></label>
+                            <input type="text" id="clsNote" name="Note" class="form-control" placeholder="Örn: Bu sınıf için grup çalışması yapılabilir..." />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane mr-1"></i> Seçili Sınıftaki Tüm Öğrencilere Tanımla
+                    </button>
+                </form>
+            </div>
+
+            <!-- Kişiye Özel Atama -->
+            <div class="tab-pane fade" id="paneStudent" role="tabpanel">
+                <form id="formAssignStudent">
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label class="font-weight-bold">1. Ders Seçiniz</label>
+                            <select id="stuLessonId" name="LessonId" class="form-control" required>
+                                <option value="">-- Ders Seçiniz --</option>
+                                @foreach (var l in lessons)
+                                {
+                                    <option value="@l.Id">@l.Code - @l.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group col-md-4">
+                            <label class="font-weight-bold">2. Ödev Seçiniz</label>
+                            <select id="stuHomeworkId" name="HomeworkId" class="form-control" required>
+                                <option value="">Önce Ders Seçiniz</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group col-md-4">
+                            <label class="font-weight-bold">Öğrencileri Sınıfa Göre Filtrele</label>
+                            <select id="stuClassroomFilter" class="form-control">
+                                <option value="">Tüm Öğrenciler</option>
+                                @foreach (var c in classrooms)
+                                {
+                                    <option value="@c.Id">@c.Name</option>
+                                }
+                                <option value="-1">Sınıfı Atanmamış Öğrenciler</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="font-weight-bold mb-0">3. Ödev Atanacak Öğrenci(leri) Seçiniz</label>
+                            <div>
+                                <input type="text" id="studentSearch" class="form-control form-control-sm d-inline-block mr-2" style="width: 200px;" placeholder="Ad veya no ara..." />
+                                <button type="button" id="btnSelectAllStudents" class="btn btn-outline-secondary btn-sm">Tümünü Seç</button>
+                                <button type="button" id="btnClearStudents" class="btn btn-outline-secondary btn-sm">Temizle</button>
+                            </div>
+                        </div>
+                        <div id="studentCheckboxList" class="border rounded p-3 bg-light" style="max-height: 200px; overflow-y: auto;">
+                            <div class="row" id="studentCheckboxRow">
+                                @foreach (var s in students)
+                                {
+                                    <div class="col-md-4 col-sm-6 mb-2 student-item" data-search="@((s.FullName + " " + s.UserName).ToLower())">
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input stu-chk" id="stu_@s.Id" name="StudentIds" value="@s.Id">
+                                            <label class="custom-control-label small" for="stu_@s.Id">
+                                                <strong>@s.FullName</strong> (@s.UserName)
+                                                <span class="badge badge-light border">@(s.Classroom?.Name ?? "Sınıfsız")</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label>Özel Son Teslim Tarihi <small class="text-muted">(Opsiyonel)</small></label>
+                            <input type="date" id="stuDueDate" name="CustomDueDate" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-8">
+                            <label>Kişiye Özel Yönetici Notu <small class="text-muted">(Opsiyonel)</small></label>
+                            <input type="text" id="stuNote" name="Note" class="form-control" placeholder="Örn: Ek telafi ödevi olarak tanımlandı..." />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-user-check mr-1"></i> Seçili Öğrencilere Ödevi Tanımla
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Atanan Ödevler Takip & Filtreleme Paneli -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-wrap align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-list-alt mr-1"></i> Tanımlı Ödevler Listesi (Sınıf, Ders ve Kişi Bazlı)
+        </h6>
+        <button id="btnResetFilters" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-sync-alt mr-1"></i> Filtreleri Sıfırla
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="form-row mb-3">
+            <div class="col-md-2 mb-2">
+                <select id="fltClassroom" class="form-control form-control-sm">
+                    <option value="">Tüm Sınıflar</option>
+                    @foreach (var c in classrooms)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 mb-2">
+                <select id="fltLesson" class="form-control form-control-sm">
+                    <option value="">Tüm Dersler</option>
+                    @foreach (var l in lessons)
+                    {
+                        <option value="@l.Id">@l.Code - @l.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 mb-2">
+                <select id="fltHomework" class="form-control form-control-sm">
+                    <option value="">Tüm Ödevler</option>
+                    @foreach (var h in homeworks)
+                    {
+                        <option value="@h.Id">@h.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 mb-2">
+                <select id="fltStudent" class="form-control form-control-sm">
+                    <option value="">Tüm Öğrenciler</option>
+                    @foreach (var s in students)
+                    {
+                        <option value="@s.Id">@s.FullName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 mb-2">
+                <select id="fltStatus" class="form-control form-control-sm">
+                    <option value="">Tüm Durumlar</option>
+                    <option value="pending">Bekleyenler</option>
+                    <option value="completed">Teslim Edilenler</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm" id="tblAssignments">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Sınıf</th>
+                        <th>Öğrenci</th>
+                        <th>Ders</th>
+                        <th>Ödev</th>
+                        <th>Son Tarih</th>
+                        <th>Yönetici Notu</th>
+                        <th>Durum</th>
+                        <th style="width: 120px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Atama Düzenleme Modal -->
+<div class="modal fade" id="editAssignModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Ödev Atamasını Düzenle</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editAssignId" />
+                <div class="form-group">
+                    <label>Özel Son Teslim Tarihi</label>
+                    <input type="date" id="editCustomDueDate" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Yönetici Notu</label>
+                    <textarea id="editNote" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                <button type="button" id="btnSaveAssignEdit" class="btn btn-primary">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            function showAlert(ok, msg) {
+                $("#assignAlert")
+                    .removeClass("d-none alert-success alert-danger")
+                    .addClass(ok ? "alert-success" : "alert-danger")
+                    .text(msg);
+            }
+
+            function loadHomeworks(lessonId, targetSelect, defaultText) {
+                targetSelect.html('<option value="">Yükleniyor...</option>');
+                if (!lessonId) {
+                    targetSelect.html('<option value="">' + defaultText + '</option>');
+                    return;
+                }
+                $.get("/Assignment/GetHomeworksByLesson", { lessonId: lessonId }, function (data) {
+                    var html = '<option value="">-- Ödev Seçiniz --</option>';
+                    $.each(data, function (i, item) {
+                        html += '<option value="' + item.id + '">' + item.title + ' (Son: ' + item.dueDate + ')</option>';
+                    });
+                    targetSelect.html(html);
+                });
+            }
+
+            $("#clsLessonId").on("change", function () {
+                loadHomeworks($(this).val(), $("#clsHomeworkId"), "Önce Ders Seçiniz");
+            });
+
+            $("#stuLessonId").on("change", function () {
+                loadHomeworks($(this).val(), $("#stuHomeworkId"), "Önce Ders Seçiniz");
+            });
+
+            $("#fltLesson").on("change", function () {
+                var lid = $(this).val();
+                $.get("/Assignment/GetHomeworksByLesson", { lessonId: lid || 0 }, function (data) {
+                    var html = '<option value="">Tüm Ödevler</option>';
+                    $.each(data, function (i, item) {
+                        html += '<option value="' + item.id + '">' + item.title + '</option>';
+                    });
+                    $("#fltHomework").html(html);
+                    loadAssignments();
+                });
+            });
+
+            // Sınıfa göre öğrenci listesi (AJAX)
+            $("#stuClassroomFilter").on("change", function () {
+                var cid = $(this).val();
+                $.get("/Assignment/GetStudentsByClassroom", { classroomId: cid }, function (data) {
+                    var html = "";
+                    if (!data.length) {
+                        html = '<div class="col-12 text-muted small">Bu filtreye uygun öğrenci bulunamadı.</div>';
+                    } else {
+                        $.each(data, function (i, s) {
+                            var searchKey = (s.fullName + " " + s.userName).toLowerCase();
+                            html += '<div class="col-md-4 col-sm-6 mb-2 student-item" data-search="' + searchKey + '">' +
+                                '<div class="custom-control custom-checkbox">' +
+                                '<input type="checkbox" class="custom-control-input stu-chk" id="stu_' + s.id + '" name="StudentIds" value="' + s.id + '">' +
+                                '<label class="custom-control-label small" for="stu_' + s.id + '">' +
+                                '<strong>' + s.fullName + '</strong> (' + s.userName + ') ' +
+                                '<span class="badge badge-light border">' + s.classroomName + '</span>' +
+                                '</label></div></div>';
+                        });
+                    }
+                    $("#studentCheckboxRow").html(html);
+                });
+            });
+
+            $("#studentSearch").on("input", function () {
+                var q = $(this).val().toLowerCase();
+                $(".student-item").each(function () {
+                    var match = $(this).data("search").indexOf(q) !== -1;
+                    $(this).toggle(match);
+                });
+            });
+
+            $("#btnSelectAllStudents").on("click", function () {
+                $(".student-item:visible .stu-chk").prop("checked", true);
+            });
+
+            $("#btnClearStudents").on("click", function () {
+                $(".stu-chk").prop("checked", false);
+            });
+
+            // Sınıfa toplu atama gönder
+            $("#formAssignClass").on("submit", function (e) {
+                e.preventDefault();
+                $.post("/Assignment/AssignToClassroom", $(this).serialize(), function (res) {
+                    showAlert(res.status, res.message);
+                    loadAssignments();
+                });
+            });
+
+            // Kişiye özel atama gönder
+            $("#formAssignStudent").on("submit", function (e) {
+                e.preventDefault();
+                if ($(".stu-chk:checked").length === 0) {
+                    showAlert(false, "Lütfen en az bir öğrenci seçiniz.");
+                    return;
+                }
+                $.post("/Assignment/AssignToStudents", $(this).serialize(), function (res) {
+                    showAlert(res.status, res.message);
+                    if (res.status) {
+                        $(".stu-chk").prop("checked", false);
+                    }
+                    loadAssignments();
+                });
+            });
+
+            // Filtrelenmiş liste
+            function loadAssignments() {
+                var params = {
+                    classroomId: $("#fltClassroom").val(),
+                    lessonId: $("#fltLesson").val(),
+                    homeworkId: $("#fltHomework").val(),
+                    studentId: $("#fltStudent").val(),
+                    status: $("#fltStatus").val()
+                };
+
+                $.get("/Assignment/List", params, function (data) {
+                    var tbody = $("#tblAssignments tbody");
+                    tbody.empty();
+
+                    var total = data.length;
+                    var completed = data.filter(x => x.isCompleted).length;
+                    $("#cardTotal").text(total);
+                    $("#cardCompleted").text(completed);
+                    $("#cardPending").text(total - completed);
+
+                    if (!data.length) {
+                        tbody.append('<tr><td colspan="8" class="text-center text-muted py-4">Kriterlere uygun ödev ataması bulunamadı.</td></tr>');
+                        return;
+                    }
+
+                    $.each(data, function (i, item) {
+                        var due = item.dueDate ? item.dueDate.substring(0, 10) : "-";
+                        var customVal = item.customDueDate ? item.customDueDate.substring(0, 10) : "";
+
+                        var statusBadge = '<span class="badge badge-warning">Bekliyor</span>';
+                        if (item.submissionStatus === 1) {
+                            statusBadge = '<span class="badge badge-success">Onaylandı</span>';
+                        } else if (item.submissionStatus === 2) {
+                            statusBadge = '<span class="badge badge-danger">Reddedildi</span>';
+                        } else if (item.isCompleted) {
+                            statusBadge = '<span class="badge badge-info">Teslim Edildi</span>';
+                        }
+
+                        var fileBtn = item.submissionFileUrl
+                            ? ' <a href="/submissions/' + item.submissionFileUrl + '" target="_blank" class="btn btn-xs btn-outline-info ml-1" title="Teslim Dosyası"><i class="fas fa-file-download"></i></a>'
+                            : '';
+
+                        var row = '<tr>' +
+                            '<td><span class="badge badge-light border">' + item.classroomName + '</span></td>' +
+                            '<td><strong>' + item.studentName + '</strong><div class="small text-muted">' + item.studentNumber + '</div></td>' +
+                            '<td><span class="small font-weight-bold text-primary">' + item.lessonCode + '</span> ' + item.lessonName + '</td>' +
+                            '<td>' + item.homeworkTitle + '</td>' +
+                            '<td>' + due + (item.customDueDate ? ' <span class="badge badge-secondary">Özel</span>' : '') + '</td>' +
+                            '<td class="small">' + (item.note || '-') + '</td>' +
+                            '<td>' + statusBadge + fileBtn + '</td>' +
+                            '<td>' +
+                            '<button class="btn btn-sm btn-warning btn-edit-assign mr-1" data-id="' + item.id + '" data-due="' + customVal + '" data-note="' + (item.note || '').replace(/"/g, '&quot;') + '" title="Düzenle"><i class="fas fa-edit"></i></button>' +
+                            '<button class="btn btn-sm btn-danger btn-del-assign" data-id="' + item.id + '" title="Atamayı Kaldır"><i class="fas fa-trash"></i></button>' +
+                            '</td></tr>';
+                        tbody.append(row);
+                    });
+                });
+            }
+
+            $("#fltClassroom, #fltHomework, #fltStudent, #fltStatus").on("change", loadAssignments);
+            $("#btnResetFilters").on("click", function () {
+                $("#fltClassroom, #fltLesson, #fltHomework, #fltStudent, #fltStatus").val("");
+                loadAssignments();
+            });
+
+            $(document).on("click", ".btn-edit-assign", function () {
+                $("#editAssignId").val($(this).data("id"));
+                $("#editCustomDueDate").val($(this).data("due"));
+                $("#editNote").val($(this).data("note"));
+                $("#editAssignModal").modal("show");
+            });
+
+            $("#btnSaveAssignEdit").on("click", function () {
+                $.post("/Assignment/UpdateAssignment", {
+                    id: $("#editAssignId").val(),
+                    customDueDate: $("#editCustomDueDate").val() || null,
+                    note: $("#editNote").val()
+                }, function (res) {
+                    $("#editAssignModal").modal("hide");
+                    showAlert(res.status, res.message);
+                    loadAssignments();
+                });
+            });
+
+            $(document).on("click", ".btn-del-assign", function () {
+                var id = $(this).data("id");
+                if (!confirm("Bu ödev atamasını kaldırmak istediğinize emin misiniz?")) return;
+                $.post("/Assignment/Delete", { id: id }, function (res) {
+                    showAlert(res.status, res.message);
+                    loadAssignments();
+                });
+            });
+
+            loadAssignments();
+        });
+    </script>
+}

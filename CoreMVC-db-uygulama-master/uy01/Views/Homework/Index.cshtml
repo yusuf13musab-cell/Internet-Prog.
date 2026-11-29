@@ -1,0 +1,59 @@
+@model List<HomeworkModel>
+
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+			<div class="card-header"><h3>Ödevler</h3></div>
+			<div class="card-body">
+				@if (User.IsInRole("Admin"))
+				{
+					<a asp-controller="Homework" asp-action="Add" class="btn btn-outline-primary mb-3">Ekle</a>
+				}
+				<table class="table table-hover">
+					<thead>
+						<tr>
+							<th>Id</th>
+							<th>Ödev Başlığı</th>
+							<th>Ders</th>
+							<th>Son Teslim Tarihi</th>
+							<th>Durumu</th>
+							@if (User.IsInRole("Admin"))
+							{
+								<th>Düzenle - Sil</th>
+							}
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var item in Model)
+						{
+							<tr>
+								<td>@item.Id</td>
+								<td>@item.Title</td>
+								<td>@item.LessonName</td>
+								<td>@item.DueDate.ToString("dd.MM.yyyy")</td>
+								<td>
+									@if (item.IsActive)
+									{
+										<span class="badge bg-success text-white">Aktif</span>
+									}
+									else
+									{
+										<span class="badge bg-danger text-white">Pasif</span>
+									}
+								</td>
+								@if (User.IsInRole("Admin"))
+								{
+									<td>
+										<a class="btn btn-outline-primary" asp-controller="Homework" asp-action="Update" asp-route-id="@item.Id">Düzenle</a>
+										<a class="btn btn-outline-danger" asp-controller="Homework" asp-action="Delete" asp-route-id="@item.Id">Sil</a>
+									</td>
+								}
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+			<div class="card-footer">Toplam Ödev Sayısı : @Model.Count</div>
+		</div>
+	</div>
+</div>

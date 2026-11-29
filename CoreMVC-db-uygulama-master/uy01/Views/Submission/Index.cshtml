@@ -1,0 +1,168 @@
+@{
+    ViewData["Title"] = "Ödev Teslimleri";
+}
+
+<h1 class="h3 mb-3 text-gray-800"><i class="fas fa-check-square text-primary mr-2"></i>Ödev Teslimleri Yönetimi (AJAX)</h1>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Öğrenci Teslim Listesi</h6>
+                <button id="btnRefresh" class="btn btn-sm btn-outline-primary"><i class="fas fa-sync-alt mr-1"></i>Yenile</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-sm" id="tbSubmissions">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Öğrenci</th>
+                                <th>Sınıf</th>
+                                <th>Ders / Ödev</th>
+                                <th>Dosya</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Ödev Kontrol Paneli</h6>
+            </div>
+            <div class="card-body">
+                <div id="subAlert" class="alert d-none"></div>
+                <p id="lblSelect" class="text-muted small mb-0">Kontrol etmek için tablodan bir teslim seçiniz.</p>
+
+                <div id="adminPanel" style="display:none;">
+                    <input type="hidden" id="txtId" value="0" />
+                    <div class="form-group">
+                        <label class="small font-weight-bold">Öğrenci</label>
+                        <input type="text" class="form-control form-control-sm" id="txtStudent" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label class="small font-weight-bold">Ders / Ödev</label>
+                        <input type="text" class="form-control form-control-sm" id="txtHomework" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label class="small font-weight-bold">Öğrenci Notu</label>
+                        <textarea rows="2" class="form-control form-control-sm" id="txtNote" readonly></textarea>
+                    </div>
+                    <div class="form-group" id="divFile" style="display:none;">
+                        <a id="lnkFile" href="#" target="_blank" class="btn btn-outline-info btn-sm btn-block">
+                            <i class="fas fa-download mr-1"></i> Teslim Dosyasını İndir
+                        </a>
+                    </div>
+                    <div class="form-group">
+                        <label class="small font-weight-bold">Kontrol Durumu</label>
+                        <select class="form-control form-control-sm" id="cbStatus">
+                            <option value="0">Beklemede (İncelemede)</option>
+                            <option value="1">Onaylandı</option>
+                            <option value="2">Reddedildi</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer" id="adminFooter" style="display:none;">
+                <button class="btn btn-primary btn-sm" id="btnSaveStatus">Durumu Kaydet</button>
+                <button class="btn btn-danger btn-sm" id="btnDelete">Sil</button>
+                <button class="btn btn-secondary btn-sm" id="btnCancel">Vazgeç</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            function showSubAlert(ok, msg) {
+                $("#subAlert")
+                    .removeClass("d-none alert-success alert-danger")
+                    .addClass(ok ? "alert-success" : "alert-danger")
+                    .text(msg);
+            }
+
+            function getStatusBadge(status) {
+                if (status === 1) return '<span class="badge badge-success">Onaylandı</span>';
+                if (status === 2) return '<span class="badge badge-danger">Reddedildi</span>';
+                return '<span class="badge badge-warning">Beklemede</span>';
+            }
+
+            function loadList() {
+                $.get("/Submission/List", function (data) {
+                    var tbody = $("#tbSubmissions tbody");
+                    tbody.empty();
+                    if (!data.length) {
+                        tbody.append('<tr><td colspan="6" class="text-center text-muted py-4">Henüz ödev teslimi bulunmuyor.</td></tr>');
+                        return;
+                    }
+                    $.each(data, function (i, item) {
+                        var fileHtml = item.fileUrl
+                            ? '<a href="/submissions/' + item.fileUrl + '" target="_blank" class="btn btn-xs btn-outline-info"><i class="fas fa-file-download"></i></a>'
+                            : '-';
+                        var row = '<tr>' +
+                            '<td><strong>' + item.studentName + '</strong></td>' +
+                            '<td><span class="badge badge-light border">' + (item.classroomName || '-') + '</span></td>' +
+                            '<td><div class="small text-primary font-weight-bold">' + (item.lessonName || '') + '</div>' + item.homeworkTitle + '</td>' +
+                            '<td class="text-center">' + fileHtml + '</td>' +
+                            '<td>' + getStatusBadge(item.status) + '</td>' +
+                            '<td><button class="btn btn-warning btn-sm btn-select" data-id="' + item.id + '">Kontrol Et</button></td>' +
+                            '</tr>';
+                        tbody.append(row);
+                    });
+                });
+            }
+
+            $(document).on("click", ".btn-select", function () {
+                var id = $(this).data("id");
+                $.get("/Submission/GetById/" + id, function (item) {
+                    $("#txtId").val(item.id);
+                    $("#txtStudent").val(item.studentName);
+                    $("#txtHomework").val((item.lessonName || "") + " - " + item.homeworkTitle);
+                    $("#txtNote").val(item.note || "");
+                    $("#cbStatus").val(item.status);
+                    if (item.fileUrl) {
+                        $("#lnkFile").attr("href", "/submissions/" + item.fileUrl);
+                        $("#divFile").show();
+                    } else {
+                        $("#divFile").hide();
+                    }
+                    $("#lblSelect").hide();
+                    $("#adminPanel, #adminFooter").show();
+                });
+            });
+
+            $("#btnSaveStatus").on("click", function () {
+                $.post("/Submission/UpdateStatus", { id: $("#txtId").val(), status: $("#cbStatus").val() }, function (res) {
+                    showSubAlert(res.status, res.message);
+                    loadList();
+                });
+            });
+
+            $("#btnDelete").on("click", function () {
+                if (!confirm("Bu teslim kaydını silmek istediğinize emin misiniz?")) return;
+                $.post("/Submission/Delete", { id: $("#txtId").val() }, function (res) {
+                    showSubAlert(res.status, res.message);
+                    $("#adminPanel, #adminFooter").hide();
+                    $("#lblSelect").show();
+                    loadList();
+                });
+            });
+
+            $("#btnCancel").on("click", function () {
+                $("#adminPanel, #adminFooter").hide();
+                $("#lblSelect").show();
+            });
+
+            $("#btnRefresh").on("click", loadList);
+
+            loadList();
+        });
+    </script>
+}

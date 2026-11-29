@@ -1,0 +1,109 @@
+@model List<uy01.Models.AppUser>
+@using uy01.Models
+@{
+    var classroom = ViewBag.Classroom as Classroom;
+    var available = ViewBag.AvailableStudents as List<AppUser> ?? new List<AppUser>();
+    ViewData["Title"] = (classroom?.Name ?? "Sınıf") + " - Öğrenciler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 text-gray-800 mb-0">
+            <i class="fas fa-users text-primary mr-2"></i>@classroom?.Name - Sınıf Öğrencileri
+        </h1>
+        <small class="text-muted">@classroom?.Description</small>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">Sınıflara Dön</a>
+</div>
+
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card shadow">
+            <div class="card-header font-weight-bold text-primary">Sınıfa Öğrenci Ekle</div>
+            <div class="card-body">
+                @if (!available.Any())
+                {
+                    <div class="text-muted small">Eklenebilecek başka öğrenci bulunmuyor.</div>
+                }
+                else
+                {
+                    <div class="form-group">
+                        <label>Öğrenci Seçiniz</label>
+                        <select id="ddlStudent" class="form-control">
+                            <option value="">-- Seçiniz --</option>
+                            @foreach (var s in available)
+                            {
+                                <option value="@s.Id">@s.FullName (@s.UserName) - @(s.Classroom?.Name ?? "Sınıfsız")</option>
+                            }
+                        </select>
+                    </div>
+                    <button id="btnAddStudent" class="btn btn-primary btn-sm">
+                        <i class="fas fa-user-plus mr-1"></i> Sınıfa Ekle
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7 mb-4">
+        <div class="card shadow">
+            <div class="card-header font-weight-bold text-primary">Kayıtlı Öğrenciler (@Model.Count)</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Ad Soyad</th>
+                            <th>Öğrenci No</th>
+                            <th>E-Posta</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">Bu sınıfta henüz öğrenci yok.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var s in Model)
+                            {
+                                <tr>
+                                    <td>@s.FullName</td>
+                                    <td>@s.UserName</td>
+                                    <td>@s.Email</td>
+                                    <td class="text-right">
+                                        <button class="btn btn-outline-danger btn-sm btn-remove-student" data-id="@s.Id">
+                                            <i class="fas fa-user-minus"></i> Çıkar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#btnAddStudent").on("click", function () {
+            var studentId = $("#ddlStudent").val();
+            if (!studentId) return;
+            $.post("/Classroom/AddStudentToClass", { classroomId: @classroom?.Id, studentId: studentId }, function (res) {
+                if (res.status) location.reload();
+                else alert(res.message);
+            });
+        });
+
+        $(".btn-remove-student").on("click", function () {
+            var studentId = $(this).data("id");
+            if (!confirm("Öğrenciyi bu sınıftan çıkarmak istiyor musunuz?")) return;
+            $.post("/Classroom/RemoveStudentFromClass", { studentId: studentId }, function (res) {
+                if (res.status) location.reload();
+                else alert(res.message);
+            });
+        });
+    </script>
+}

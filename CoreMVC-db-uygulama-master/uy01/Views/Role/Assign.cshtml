@@ -1,0 +1,36 @@
+@model uy01.ViewModels.UserRoleAssignModel
+@{
+    ViewData["Title"] = "Kullanıcı Rol Atama";
+}
+
+<h1 class="h3 mb-3 text-gray-800">Rol Atama: @Model.FullName (@Model.UserName)</h1>
+
+<div class="card shadow col-md-6 p-0">
+    <div class="card-body">
+        <form asp-action="Assign" method="post">
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="FullName" />
+            <input type="hidden" asp-for="UserName" />
+
+            @for (int i = 0; i < Model.Roles.Count; i++)
+            {
+                <div class="custom-control custom-checkbox mb-2">
+                    <input type="hidden" asp-for="Roles[i].RoleName" />
+                    <input type="hidden" asp-for="Roles[i].Description" />
+                    <input type="checkbox" class="custom-control-input" asp-for="Roles[i].Selected" id="role_@i" />
+                    <label class="custom-control-label" for="role_@i">
+                        <strong>@Model.Roles[i].RoleName</strong>
+                        @if (!string.IsNullOrWhiteSpace(Model.Roles[i].Description))
+                        {
+                            <small class="text-muted d-block">@Model.Roles[i].Description</small>
+                        }
+                    </label>
+                </div>
+            }
+
+            <hr />
+            <button type="submit" class="btn btn-primary">Rolleri Kaydet</button>
+            <a asp-controller="User" asp-action="Index" class="btn btn-secondary">Geri</a>
+        </form>
+    </div>
+</div>
