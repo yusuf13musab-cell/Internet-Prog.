@@ -1,0 +1,57 @@
+@model List<LessonModel>
+
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+			<div class="card-header"><h3>Dersler</h3></div>
+			<div class="card-body">
+				@if (User.IsInRole("Admin"))
+				{
+					<a asp-action="Add" class="btn btn-outline-primary mb-3">Ekle</a>
+				}
+				<table class="table table-hover">
+					<thead>
+						<tr>
+							<th>Id</th>
+							<th>Ders Kodu</th>
+							<th>Ders Adı</th>
+							<th>Durumu</th>
+							@if (User.IsInRole("Admin"))
+							{
+								<th>Düzenle - Sil</th>
+							}
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var lesson in Model)
+						{
+							<tr>
+								<td>@lesson.Id</td>
+								<td>@lesson.Code</td>
+								<td>@lesson.Name</td>
+								<td>
+									@if (lesson.IsActive)
+									{
+										<span class="badge bg-success text-white">Aktif</span>
+									}
+									else
+									{
+										<span class="badge bg-danger text-white">Pasif</span>
+									}
+								</td>
+								@if (User.IsInRole("Admin"))
+								{
+									<td>
+										<a asp-action="Update" asp-route-id="@lesson.Id" class="btn btn-outline-primary">Düzenle</a>
+										<a asp-action="Delete" asp-route-id="@lesson.Id" class="btn btn-outline-danger">Sil</a>
+									</td>
+								}
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+			<div class="card-footer">Toplam Ders Sayısı : @Model.Count</div>
+		</div>
+	</div>
+</div>

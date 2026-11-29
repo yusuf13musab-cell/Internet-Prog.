@@ -1,0 +1,280 @@
+@using uy01.Models
+@{
+	ViewData["Title"] = "Ödev Teslimleri";
+	var isAdmin = User.IsInRole("Admin");
+	var lessons = ViewBag.Lessons as List<Lesson> ?? new List<Lesson>();
+}
+
+<div class="row">
+	<!-- Sol Taraf: Ödev Teslim Listesi -->
+	<div class="col-md-8">
+		<div class="card">
+			<div class="card-header"><h3>Ödev Teslimleri</h3></div>
+			<div class="card-body">
+				<table class="table table-hover" id="tbSubmissions">
+					<thead>
+						<tr>
+							<th>Öğrenci</th>
+							<th>Ders</th>
+							<th>Ödev</th>
+							<th>Not</th>
+							<th>Dosya</th>
+							<th>Kontrol Durumu</th>
+							@if (isAdmin)
+							{
+								<th>İşlem</th>
+							}
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+
+	<!-- Sağ Taraf: Admin için Kontrol Paneli, Öğrenci için Yükleme Formu -->
+	<div class="col-md-4">
+		@if (isAdmin)
+		{
+			<div class="card">
+				<div class="card-header"><h3>Ödev Kontrolü</h3></div>
+				<div class="card-body">
+					<p id="lblSecim" class="text-muted mb-0">Kontrol etmek için tablodan bir ödev seçiniz.</p>
+
+					<div id="adminPanel" style="display:none;">
+						<input type="hidden" id="txtId" value="0" />
+						<div class="mb-2">
+							<label>Öğrenci</label>
+							<input type="text" class="form-control" id="txtStudent" readonly />
+						</div>
+						<div class="mb-2">
+							<label>Ders / Ödev</label>
+							<input type="text" class="form-control" id="txtHomework" readonly />
+						</div>
+						<div class="mb-2">
+							<label>Öğrenci Notu</label>
+							<textarea rows="2" class="form-control" id="txtNote" readonly></textarea>
+						</div>
+						<div class="mb-2" id="divDosya" style="display:none;">
+							<a id="lnkDosya" href="#" target="_blank" class="btn btn-outline-info btn-sm">Dosyayı İndir</a>
+						</div>
+						<div class="mb-2">
+							<label>Kontrol Durumu</label>
+							<select class="form-control" id="cbStatus">
+								<option value="0">Kontrol Edilmedi</option>
+								<option value="1">Kontrol Ediliyor</option>
+								<option value="2">Kontrol Edildi</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="card-footer" id="adminFooter" style="display:none;">
+					<button class="btn btn-primary btn-sm" id="btnDurumKaydet">Kaydet</button>
+					<button class="btn btn-danger btn-sm" id="btnSil">Sil</button>
+					<button class="btn btn-secondary btn-sm" id="btnVazgec">Vazgeç</button>
+				</div>
+			</div>
+		}
+		else
+		{
+			<div class="card">
+				<div class="card-header"><h3>Ödev Yükle</h3></div>
+				<div class="card-body">
+					<div class="mb-2">
+						<label>Öğrenci</label>
+						<input type="text" class="form-control" value="@User.Identity?.Name" readonly />
+					</div>
+					<div class="mb-2">
+						<label>Ders</label>
+						<select class="form-control" id="cbLesson">
+							<option value="">-- Ders Seçiniz --</option>
+							@foreach (var ders in lessons)
+							{
+								<option value="@ders.Id" data-name="@ders.Name">@ders.Name</option>
+							}
+						</select>
+					</div>
+					<div class="mb-2">
+						<label>Ödev</label>
+						<select class="form-control" id="cbHomework" disabled>
+							<option value="">-- Önce Ders Seçiniz --</option>
+						</select>
+					</div>
+					<div class="mb-2">
+						<label>Not</label>
+						<textarea rows="2" class="form-control" id="txtNote"></textarea>
+					</div>
+					<div class="mb-2">
+						<label>Ödev Dosyası</label>
+						<input type="file" class="form-control-file" id="fuFile" />
+					</div>
+				</div>
+				<div class="card-footer">
+					<button class="btn btn-primary btn-sm" id="btnYukle">Yükle</button>
+					<button class="btn btn-secondary btn-sm" id="btnVazgec">Temizle</button>
+				</div>
+			</div>
+		}
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		var isAdmin = @(isAdmin ? "true" : "false");
+
+		$(document).ready(function () {
+			Listele();
+		});
+
+		function escapeHtml(text) {
+			return $("<div>").text(text || "").html();
+		}
+
+		// Durum numarasına göre renkli etiket döndürür
+		function DurumRozeti(status) {
+			if (status == 1) return '<span class="badge bg-warning text-white">Kontrol Ediliyor</span>';
+			if (status == 2) return '<span class="badge bg-success text-white">Kontrol Edildi</span>';
+			return '<span class="badge bg-danger text-white">Kontrol Edilmedi</span>';
+		}
+
+		// 1. Teslim listesini AJAX ile getirir
+		function Listele() {
+			$.get("/Submission/List", function (data) {
+				var satirlar = "";
+				$.each(data, function (i, item) {
+					var dosya = item.fileUrl
+						? '<a href="/submissions/' + encodeURIComponent(item.fileUrl) + '" target="_blank" class="btn btn-outline-info btn-sm">İndir</a>'
+						: '-';
+
+					satirlar += "<tr>"
+						+ "<td>" + escapeHtml(item.studentName) + "</td>"
+						+ "<td>" + escapeHtml(item.lessonName || "-") + "</td>"
+						+ "<td>" + escapeHtml(item.homeworkTitle) + "</td>"
+						+ "<td>" + escapeHtml(item.note) + "</td>"
+						+ "<td>" + dosya + "</td>"
+						+ "<td>" + DurumRozeti(item.status) + "</td>"
+						+ (isAdmin ? '<td><button class="btn btn-primary btn-sm btnKontrol" data-id="' + item.id + '">Kontrol Et</button></td>' : "")
+						+ "</tr>";
+				});
+				$("#tbSubmissions tbody").html(satirlar);
+			});
+		}
+
+		// 2. Öğrenci: Ders seçilince o derse ait ödevleri getirir
+		$("#cbLesson").change(function () {
+			var lessonId = $(this).val();
+			var $odev = $("#cbHomework").empty();
+
+			if (!lessonId) {
+				$odev.append('<option value="">-- Önce Ders Seçiniz --</option>').prop("disabled", true);
+				return;
+			}
+
+			$.get("/Submission/GetHomeworksByLesson", { lessonId: lessonId }, function (list) {
+				$odev.append('<option value="">-- Ödev Seçiniz --</option>');
+				$.each(list, function (i, x) {
+					$odev.append($("<option>").val(x.title).text(x.title));
+				});
+				$odev.prop("disabled", false);
+			});
+		});
+
+		// 3. Öğrenci: Ödev ve dosya yükler
+		$("#btnYukle").click(function () {
+			var dersAdi = $("#cbLesson option:selected").attr("data-name");
+			var odevAdi = $("#cbHomework").val();
+
+			if (!dersAdi || !odevAdi) {
+				alert("Lütfen ders ve ödev seçiniz!");
+				return;
+			}
+
+			var formData = new FormData();
+			formData.append("LessonName", dersAdi);
+			formData.append("HomeworkTitle", odevAdi);
+			formData.append("Note", $("#txtNote").val());
+
+			var dosya = $("#fuFile")[0].files[0];
+			if (dosya) formData.append("File", dosya);
+
+			$.ajax({
+				url: "/Submission/Add",
+				method: "POST",
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (res) {
+					if (!res.status) {
+						alert(res.message);
+						return;
+					}
+					Listele();
+					FormTemizle();
+				}
+			});
+		});
+
+		// 4. Admin: Tablodan ödev seçip kontrol panelini doldurur
+		$(document).on("click", ".btnKontrol", function () {
+			var id = $(this).data("id");
+			$.get("/Submission/GetById/" + id, function (d) {
+				$("#txtId").val(d.id);
+				$("#txtStudent").val(d.studentName);
+				$("#txtHomework").val((d.lessonName || "-") + " / " + d.homeworkTitle);
+				$("#txtNote").val(d.note);
+				$("#cbStatus").val(d.status);
+
+				if (d.fileUrl) {
+					$("#lnkDosya").attr("href", "/submissions/" + encodeURIComponent(d.fileUrl));
+					$("#divDosya").show();
+				} else {
+					$("#divDosya").hide();
+				}
+
+				$("#lblSecim").hide();
+				$("#adminPanel, #adminFooter").show();
+			});
+		});
+
+		// 5. Admin: Sadece kontrol durumunu kaydeder
+		$("#btnDurumKaydet").click(function () {
+			$.post("/Submission/UpdateStatus", {
+				id: $("#txtId").val(),
+				status: $("#cbStatus").val()
+			}, function (res) {
+				if (!res.status) {
+					alert(res.message);
+					return;
+				}
+				Listele();
+				FormTemizle();
+			});
+		});
+
+		// 6. Admin: Kaydı siler
+		$("#btnSil").click(function () {
+			if (!confirm("Bu teslim kaydını silmek istediğinize emin misiniz?")) return;
+			$.post("/Submission/Delete/" + $("#txtId").val(), function (res) {
+				if (!res.status) {
+					alert(res.message);
+					return;
+				}
+				Listele();
+				FormTemizle();
+			});
+		});
+
+		$("#btnVazgec").click(FormTemizle);
+
+		function FormTemizle() {
+			if (isAdmin) {
+				$("#txtId").val("0");
+				$("#adminPanel, #adminFooter, #divDosya").hide();
+				$("#lblSecim").show();
+			} else {
+				$("#cbLesson").val("").trigger("change");
+				$("#txtNote, #fuFile").val("");
+			}
+		}
+	</script>
+}
