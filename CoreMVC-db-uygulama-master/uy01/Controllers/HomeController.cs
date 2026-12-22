@@ -1,6 +1,8 @@
 ﻿using System.Diagnostics;
 using System.Security.Claims;
 using AspNetCoreHero.ToastNotification.Abstractions;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -191,7 +193,7 @@ namespace uy01.Controllers
                 return Redirect(returnUrl);
 
             if (await _userManager.IsInRoleAsync(user, "Admin"))
-                return RedirectToAction("Index", "Admin");
+            return RedirectToAction("Index", "Admin");
 
             return RedirectToAction("Index", "Home");
         }
@@ -233,6 +235,7 @@ namespace uy01.Controllers
                 Email = model.Email,
                 ClassroomId = model.ClassroomId,
                 PhotoUrl = "no-img.png",
+                Role = "Uye",
                 IsActive = true,
                 EmailConfirmed = true,
                 Created = DateTime.Now,
@@ -334,7 +337,7 @@ namespace uy01.Controllers
 
                 using (var stream = new FileStream(tamYol, FileMode.Create))
                 {
-                    await model.PhotoFile.CopyToAsync(stream);
+                await model.PhotoFile.CopyToAsync(stream);
                 }
 
                 user.PhotoUrl = dosyaAdi;
@@ -347,6 +350,7 @@ namespace uy01.Controllers
                 user.ClassroomId = model.ClassroomId;
             }
             user.Updated = DateTime.Now;
+            await _userRepo.UpdateAsync(user);
 
             await _userManager.UpdateAsync(user);
             await _signInManager.RefreshSignInAsync(user);
@@ -369,13 +373,13 @@ namespace uy01.Controllers
             var liste = new List<SelectListItem>();
 
             foreach (var c in siniflar)
-            {
+        {
                 liste.Add(new SelectListItem
-                {
+            {
                     Text = c.Name,
                     Value = c.Id.ToString()
                 });
-            }
+        }
 
             ViewBag.Classrooms = liste;
         }

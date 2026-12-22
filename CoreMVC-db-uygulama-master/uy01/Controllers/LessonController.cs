@@ -37,6 +37,7 @@ namespace uy01.Controllers
             return View();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Add(LessonModel model)
         {
@@ -50,6 +51,7 @@ namespace uy01.Controllers
                 return View(model);
             }
 
+            var now = DateTime.Now;
             var lesson = _mapper.Map<Lesson>(model);
             lesson.Created = DateTime.Now;
             lesson.Updated = DateTime.Now;
@@ -70,6 +72,7 @@ namespace uy01.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Update(LessonModel model)
         {
@@ -108,6 +111,7 @@ namespace uy01.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Delete(LessonModel model)
         {

@@ -54,6 +54,7 @@ namespace uy01.Controllers
         [Authorize(Roles = "Admin")]
         public IActionResult Index()
         {
+            ViewBag.Lessons = await _lessonRepo.Where(x => x.IsActive).ToListAsync();
             return View();
         }
 
@@ -117,8 +118,8 @@ namespace uy01.Controllers
 
                 using (var stream = new FileStream(tamYol, FileMode.Create))
                 {
-                    await model.File.CopyToAsync(stream);
-                }
+                await model.File.CopyToAsync(stream);
+            }
             }
 
             var teslim = new Submission

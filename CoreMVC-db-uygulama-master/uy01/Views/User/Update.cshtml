@@ -6,48 +6,50 @@
 <h1 class="h3 mb-3 text-gray-800">Kullanıcı Düzenle</h1>
 
 <div class="card shadow col-md-6 p-0">
-    <div class="card-body">
-        <form asp-action="Update" method="post">
-            <input type="hidden" asp-for="Id" />
+			<div class="card-body">
+				<form asp-action="Update" method="post">
+					<input type="hidden" asp-for="Id" />
             <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
 
             <div class="form-group">
-                <label asp-for="UserName"></label>
-                <input asp-for="UserName" class="form-control" readonly />
-            </div>
+						<label asp-for="UserName"></label>
+						<input asp-for="UserName" class="form-control" readonly />
+						<span asp-validation-for="UserName" class="text-danger"></span>
+					</div>
             <div class="form-group">
                 <label asp-for="FullName"></label>
                 <input asp-for="FullName" class="form-control" />
                 <span asp-validation-for="FullName" class="text-danger small"></span>
             </div>
             <div class="form-group">
-                <label asp-for="Email"></label>
-                <input asp-for="Email" class="form-control" />
+						<label asp-for="Email"></label>
+						<input asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger small"></span>
-            </div>
+					</div>
             <div class="form-row">
                 <div class="form-group col-md-6">
                     <label asp-for="ClassroomId"></label>
                     <select asp-for="ClassroomId" asp-items="ViewBag.Classrooms" class="form-control">
                         <option value="">-- Sınıf Yok --</option>
-                    </select>
-                </div>
+						</select>
+					</div>
                 <div class="form-group col-md-6">
                     <label asp-for="Role"></label>
                     <select asp-for="Role" asp-items="ViewBag.Roles" class="form-control"></select>
-                </div>
-            </div>
+					</div>
+				</form>
+			</div>
             <div class="form-group form-check">
                 <input asp-for="IsActive" class="form-check-input" />
                 <label asp-for="IsActive" class="form-check-label">Aktif</label>
-            </div>
+		</div>
 
             <button type="submit" class="btn btn-warning">Güncelle</button>
             <a asp-action="Index" class="btn btn-secondary">Geri</a>
         </form>
-    </div>
+	</div>
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+	<partial name="_ValidationScriptsPartial" />
 }

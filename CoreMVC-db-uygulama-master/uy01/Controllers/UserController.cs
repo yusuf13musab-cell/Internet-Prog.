@@ -1,9 +1,11 @@
 ﻿using AspNetCoreHero.ToastNotification.Abstractions;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using NETCore.Encrypt.Extensions;
 using uy01.Models;
 using uy01.Repositories;
 using uy01.ViewModels;
@@ -19,6 +21,7 @@ namespace uy01.Controllers
         private readonly ClassroomRepository _classroomRepo;
         private readonly INotyfService _notyf;
         private readonly IWebHostEnvironment _env;
+        private readonly IConfiguration _config;
 
         public UserController(
             UserManager<AppUser> userManager,
@@ -34,6 +37,7 @@ namespace uy01.Controllers
             _classroomRepo = classroomRepo;
             _notyf = notyf;
             _env = env;
+            _config = config;
         }
 
         // Tüm kullanıcıları sınıf ve rol bilgileriyle listeler
@@ -57,7 +61,7 @@ namespace uy01.Controllers
                     Role = roles.Count > 0 ? string.Join(", ", roles) : "Rol Yok",
                     IsActive = u.IsActive
                 });
-            }
+        }
 
             return View(list);
         }
@@ -103,8 +107,9 @@ namespace uy01.Controllers
 
                 using (var stream = new FileStream(tamYol, FileMode.Create))
                 {
-                    await model.PhotoFile.CopyToAsync(stream);
-                }
+                await model.PhotoFile.CopyToAsync(stream);
+                photoUrl = fileName;
+            }
 
                 photoUrl = dosyaAdi;
             }
@@ -113,6 +118,7 @@ namespace uy01.Controllers
             {
                 FullName = model.FullName,
                 UserName = model.UserName,
+                Password = MD5Hash(model.Password),
                 Email = model.Email,
                 PhotoUrl = photoUrl,
                 ClassroomId = model.ClassroomId,
@@ -189,11 +195,11 @@ namespace uy01.Controllers
             {
                 var adminler = await _userManager.GetUsersInRoleAsync("Admin");
                 if (adminler.Count < 2)
-                {
+            {
                     _notyf.Error("Sistemde En Az Bir Adet Yönetici Olması Gerekir!");
                     await ListeleriYukleAsync();
-                    return View(model);
-                }
+                return View(model);
+            }
             }
 
             user.FullName = model.FullName;
@@ -252,7 +258,7 @@ namespace uy01.Controllers
             {
                 var adminler = await _userManager.GetUsersInRoleAsync("Admin");
                 if (adminler.Count < 2)
-                {
+            {
                     _notyf.Error("Sistemde En Az Bir Adet Yönetici Olması Gerekir!");
                     return View(model);
                 }
@@ -277,7 +283,7 @@ namespace uy01.Controllers
             var roller = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
             var rolListesi = new List<SelectListItem>();
             foreach (var r in roller)
-            {
+        {
                 rolListesi.Add(new SelectListItem { Text = r.Name, Value = r.Name });
             }
             ViewBag.Roles = rolListesi;

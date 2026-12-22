@@ -6,16 +6,20 @@
 <h1 class="h3 mb-3 text-gray-800">Kullanıcı Sil</h1>
 
 <div class="card shadow col-md-6 p-0">
-    <div class="card-body">
+			<div class="card-body">
         <div class="alert alert-danger">
             <strong>@Model.FullName</strong> (@Model.UserName) kullanıcısını silmek istediğinize emin misiniz?
         </div>
         <form asp-action="Delete" method="post">
-            <input type="hidden" asp-for="Id" />
+					<input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="FullName" />
             <input type="hidden" asp-for="UserName" />
             <button type="submit" class="btn btn-danger">Evet, Sil</button>
             <a asp-action="Index" class="btn btn-secondary">İptal</a>
-        </form>
-    </div>
+				</form>
+
+			</div>
+
+		</div>
+	</div>
 </div>

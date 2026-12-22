@@ -11,46 +11,55 @@
 </div>
 
 <div class="card shadow">
-    <div class="card-body">
+			<div class="card-body">
         <div class="table-responsive">
             <table class="table table-bordered table-hover">
                 <thead class="thead-light">
-                    <tr>
-                        <th>Fotoğraf</th>
-                        <th>Adı Soyadı</th>
+						<tr>
+							<th>Fotoğraf</th>
+							<th>Adı Soyadı</th>
                         <th>Öğrenci No</th>
-                        <th>E-Posta</th>
+							<th>E-Posta</th>
                         <th>Sınıf</th>
-                        <th>Rol</th>
+							<th>Rol</th>
                         <th style="width: 240px;">İşlemler</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
+						</tr>
+					</thead>
+
+					<tbody>
+						@foreach (var item in Model)
+						{
+							<tr>
                             <td class="text-center">
                                 <img src="~/userPhotos/@(string.IsNullOrEmpty(item.PhotoUrl) ? "no-img.png" : item.PhotoUrl)"
                                      class="rounded-circle" style="width:36px;height:36px;object-fit:cover;" />
                             </td>
                             <td class="font-weight-bold">@item.FullName</td>
                             <td>@item.UserName</td>
-                            <td>@item.Email</td>
+								<td>@item.Email</td>
                             <td><span class="badge badge-light border">@item.ClassroomName</span></td>
-                            <td>
+								<td>
                                 <span class="badge @(item.Role.Contains("Admin") ? "badge-danger" : "badge-info")">@item.Role</span>
-                            </td>
-                            <td>
+								</td>
+								<td>
                                 <a asp-controller="Role" asp-action="Assign" asp-route-userId="@item.Id" class="btn btn-info btn-sm" title="Rol Ata">
                                     <i class="fas fa-user-shield"></i>
                                 </a>
                                 <a asp-action="Update" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Düzenle</a>
                                 <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Sil</a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+								</td>
+							</tr>
+						}
+
+					</tbody>
+				</table>
+
+
+			</div>
+			<div class="card-footer">
+				Toplam Kullanıcı Sayısı : @Model.Count
+			</div>
+		</div>
+	</div>
 </div>
+

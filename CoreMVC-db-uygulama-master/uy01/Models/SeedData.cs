@@ -29,7 +29,7 @@ namespace uy01.Models
         }
 
         public static async Task InitializeIdentityAsync(IServiceProvider serviceProvider)
-        {
+                {
             using var scope = serviceProvider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
@@ -142,11 +142,11 @@ namespace uy01.Models
                         ClassroomId = student2.ClassroomId,
                         AssignedDate = now,
                         Note = "JOIN sorgularını eksiksiz ekleyiniz.",
-                        IsActive = true,
+                    IsActive = true,
                         Created = now,
                         Updated = now
-                    }
-                );
+                }
+            );
                 await context.SaveChangesAsync();
             }
         }

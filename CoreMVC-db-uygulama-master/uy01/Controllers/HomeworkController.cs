@@ -45,6 +45,7 @@ namespace uy01.Controllers
             return View();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Add(HomeworkModel model)
         {
@@ -62,6 +63,7 @@ namespace uy01.Controllers
                 return View(model);
             }
 
+            var now = DateTime.Now;
             var homework = new Homework
             {
                 Title = model.Title,
@@ -90,6 +92,7 @@ namespace uy01.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Update(HomeworkModel model)
         {
@@ -126,6 +129,7 @@ namespace uy01.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Delete(HomeworkModel model)
         {
@@ -143,7 +147,7 @@ namespace uy01.Controllers
             foreach (var ders in lessons)
             {
                 liste.Add(new SelectListItem
-                {
+            {
                     Text = ders.Name,
                     Value = ders.Id.ToString()
                 });

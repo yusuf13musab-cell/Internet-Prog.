@@ -648,11 +648,11 @@ namespace uy01.Migrations
                 });
 
             modelBuilder.Entity("uy01.Models.AppUser", b =>
-                {
+                        {
                     b.Navigation("Assignments");
 
                     b.Navigation("Submissions");
-                });
+                        });
 
             modelBuilder.Entity("uy01.Models.Classroom", b =>
                 {

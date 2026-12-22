@@ -2,9 +2,11 @@
 @{
     Layout = null;
 }
+@model RegisterModel
 
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -13,8 +15,12 @@
     <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700,800" rel="stylesheet" />
     <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet" />
 </head>
+
 <body class="bg-gradient-primary">
+
     <div class="container">
+
+        <!-- Outer Row -->
         <div class="row justify-content-center">
             <div class="col-xl-6 col-lg-7 col-md-9">
                 <div class="card o-hidden border-0 shadow-lg my-5">
@@ -44,48 +50,65 @@
                                     <select asp-for="ClassroomId" asp-items="ViewBag.Classrooms" class="form-control">
                                         <option value="">-- Sınıf Seçiniz --</option>
                                     </select>
-                                </div>
-                            </div>
+                                    </div>
+                                    <form class="user" asp-action="Register" method="post">
+                                        <div class="form-group">
+                                            <input class="form-control form-control-user"
+                                                   asp-for="UserName"
+                                                   placeholder="Öğrenci Numarası">
+                                            <span asp-validation-for="UserName" class="text-danger small"></span>
+                                        </div>
 
-                            <div class="form-group">
+                                        <div class="form-group">
                                 <label asp-for="Email"></label>
                                 <input asp-for="Email" class="form-control" placeholder="ornek@ogrenci.edu.tr" />
-                                <span asp-validation-for="Email" class="text-danger small"></span>
-                            </div>
+                                            <span asp-validation-for="Email" class="text-danger small"></span>
+                                        </div>
 
                             <div class="form-row">
                                 <div class="form-group col-md-6">
                                     <label asp-for="Password"></label>
                                     <input asp-for="Password" type="password" class="form-control" />
-                                    <span asp-validation-for="Password" class="text-danger small"></span>
-                                </div>
+                                            <span asp-validation-for="Password" class="text-danger small"></span>
+                                        </div>
                                 <div class="form-group col-md-6">
                                     <label asp-for="PasswordConfirm"></label>
                                     <input asp-for="PasswordConfirm" type="password" class="form-control" />
-                                    <span asp-validation-for="PasswordConfirm" class="text-danger small"></span>
-                                </div>
+                                            <span asp-validation-for="PasswordConfirm" class="text-danger small"></span>
+                                        </div>
                             </div>
 
                             <button type="submit" class="btn btn-primary btn-block font-weight-bold">
                                 Kayıt Ol
                             </button>
-                        </form>
+                                    </form>
 
                         <hr />
-                        <div class="text-center">
+                                    <div class="text-center">
                             <a class="small" asp-action="Login">Zaten hesabınız var mı? Giriş Yap</a>
                             &nbsp;|&nbsp;
                             <a class="small" asp-action="Index">Ana Sayfaya Dön</a>
                         </div>
                     </div>
                 </div>
+
             </div>
+
         </div>
+
     </div>
 
+    <!-- Bootstrap core JavaScript-->
     <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>
     <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="~/sbadmin/vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="~/sbadmin/js/sb-admin-2.min.js"></script>
     <partial name="_ValidationScriptsPartial" />
     @await Component.InvokeAsync("Notyf")
 </body>
+
 </html>

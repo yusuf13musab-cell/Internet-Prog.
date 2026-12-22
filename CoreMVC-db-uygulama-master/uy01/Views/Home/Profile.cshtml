@@ -3,13 +3,14 @@
     Layout = User.IsInRole("Admin") ? "_LayoutAdmin" : "_Layout";
     ViewData["Title"] = "Profilim";
 }
+@model ProfileModel
 
 <h2 class="font-weight-bold text-gray-800 mb-3"><i class="fas fa-user text-primary mr-2"></i>Profil Bilgilerim</h2>
 
 <div class="row">
     <div class="col-md-4 mb-4">
         <div class="card shadow-sm text-center p-4">
-            <img src="~/userPhotos/@(string.IsNullOrEmpty(Model.PhotoUrl) ? "no-img.png" : Model.PhotoUrl)"
+                    <img src="~/userPhotos/@(string.IsNullOrEmpty(Model.PhotoUrl) ? "no-img.png" : Model.PhotoUrl)"
                  class="rounded-circle mx-auto mb-3 shadow-sm" style="width:120px;height:120px;object-fit:cover;" />
             <h5 class="font-weight-bold mb-1">@Model.FullName</h5>
             <p class="text-muted small mb-2">@Model.UserName</p>
@@ -22,7 +23,7 @@
                 <span class="badge badge-success px-3 py-2">Sistem Yöneticisi</span>
             }
         </div>
-    </div>
+                </div>
 
     <div class="col-md-8 mb-4">
         <div class="card shadow-sm">
@@ -49,7 +50,7 @@
                             <select asp-for="ClassroomId" asp-items="ViewBag.Classrooms" class="form-control">
                                 <option value="">-- Sınıf Seçiniz --</option>
                             </select>
-                        </div>
+                    </div>
                     }
                     <div class="form-group">
                         <label asp-for="PhotoFile"></label>

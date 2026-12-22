@@ -41,12 +41,12 @@ builder.Services.AddIdentity<AppUser, AppRole>(options =>
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<AppUser>, AppUserClaimsPrincipalFactory>();
 
 builder.Services.ConfigureApplicationCookie(opt =>
-{
-    opt.Cookie.Name = "OdevPortalCookie";
-    opt.ExpireTimeSpan = TimeSpan.FromDays(3);
-    opt.LoginPath = "/Home/Login";
-    opt.LogoutPath = "/Home/Logout";
-    opt.AccessDeniedPath = "/Home/AccessDenied";
+    {
+        opt.Cookie.Name = "OdevPortalCookie";
+        opt.ExpireTimeSpan = TimeSpan.FromDays(3);
+        opt.LoginPath = "/Home/Login";
+        opt.LogoutPath = "/Home/Logout";
+        opt.AccessDeniedPath = "/Home/AccessDenied";
     opt.SlidingExpiration = true;
 });
 
@@ -56,11 +56,11 @@ builder.Services.AddNotyf(config =>
     config.DurationInSeconds = 8;
     config.IsDismissable = true;
     config.Position = NotyfPosition.BottomRight;
-});
+    });
 
 var app = builder.Build();
 
-// Veritabanı migration ve başlangıç Identity verileri
+// Veritaban� migration ve ba�lang�� Identity verileri
 await SeedData.InitializeIdentityAsync(app.Services);
 
 // Configure the HTTP request pipeline.

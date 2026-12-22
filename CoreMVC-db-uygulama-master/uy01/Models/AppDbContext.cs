@@ -10,9 +10,11 @@ namespace uy01.Models
         public DbSet<Homework> Homeworks { get; set; }
         public DbSet<HomeworkAssignment> HomeworkAssignments { get; set; }
         public DbSet<Submission> Submissions { get; set; }
+        public DbSet<User> Users { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
+            modelBuilder.Seed();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

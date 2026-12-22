@@ -9,7 +9,7 @@ namespace uy01.Repositories
         {
         }
 
-        // Ödevleri bağlı oldukları Ders (Lesson) bilgisiyle birlikte getirir
+        // �devleri ba�l� olduklar� Ders (Lesson) bilgisiyle birlikte getirir
         public async Task<List<Homework>> GetAllWithLessonAsync()
         {
             return await _context.Homeworks.Include(x => x.Lesson).ToListAsync();
